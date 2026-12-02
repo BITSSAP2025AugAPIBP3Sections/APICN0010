@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: voxquery-postgres
+    environment:
+      POSTGRES_DB: voxquery
+      POSTGRES_USER: voxuser
+      POSTGRES_PASSWORD: voxpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - voxquery_pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voxuser -d voxquery"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: voxquery-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - voxquery_ollama:/root/.ollama
+
+volumes:
+  voxquery_pgdata:
+  voxquery_ollama:
